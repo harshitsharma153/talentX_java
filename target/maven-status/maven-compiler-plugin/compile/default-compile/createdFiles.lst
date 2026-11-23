@@ -1,0 +1,16 @@
+com\talentx\App.class
+com\talentx\console\AuthMenu.class
+com\talentx\service\QuestionService.class
+com\talentx\model\Question.class
+com\talentx\service\QuestionPractice.class
+com\talentx\dao\JobDAO.class
+com\talentx\model\Job.class
+com\talentx\dao\UserFileDAO.class
+com\talentx\dao\UserDAO.class
+com\talentx\model\User.class
+com\talentx\database\DatabaseConnection.class
+com\talentx\dao\QuestionDAO.class
+com\talentx\service\AuthService.class
+com\talentx\util\PasswordUtil.class
+com\talentx\Main.class
+com\talentx\api\JobAPI.class
