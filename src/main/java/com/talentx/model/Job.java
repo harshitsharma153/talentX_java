@@ -80,6 +80,3 @@ public void setApplyLink(String applyLink) {
     this.applyLink = applyLink;
 }
 }
-
-
-//this is job file
