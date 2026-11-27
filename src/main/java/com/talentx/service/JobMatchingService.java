@@ -11,24 +11,29 @@ import java.util.regex.Pattern;
 
 public class JobMatchingService {
 
-    private SkillDAO skillDAO = new SkillDAO();
+    // Object to fetch user's skills from the database
+    private final SkillDAO skillDAO = new SkillDAO();
 
-    // Match jobs with user's selected skills with this match
+    // Find jobs that match the user's selected skills
     public List<JobMatch> findMatchingJobs(int userId, List<Job> jobs) {
 
+        // Fetch skills added by the user
         List<String> userSkills = skillDAO.getSkills(userId);
 
         List<JobMatch> matchedJobs = new ArrayList<>();
 
+        // Return an empty list if the user has not added any skills
         if (userSkills.isEmpty()) {
             System.out.println("No skills found for this user!");
             return matchedJobs;
         }
 
+        // Check each job against the user's skills
         for (Job job : jobs) {
 
             List<String> matchedSkills = new ArrayList<>();
 
+            // Combine job details into one string for skill matching
             String jobInformation =
                     job.getTitle() + " " +
                     job.getDescription() + " " +
@@ -36,17 +41,21 @@ public class JobMatchingService {
 
             for (String skill : userSkills) {
 
+                // Create a case-insensitive regex with word boundaries
                 String regex = "(?i)(?<![a-z0-9])"
                         + Pattern.quote(skill)
                         + "(?![a-z0-9])";
 
+                // Check whether the skill is present in job information
                 if (Pattern.compile(regex).matcher(jobInformation).find()) {
                     matchedSkills.add(skill);
                 }
             }
 
+            // Add the job if at least one skill matches
             if (!matchedSkills.isEmpty()) {
 
+                // Calculate match percentage based on user's total skills
                 double percentage =
                         (matchedSkills.size() * 100.0) / userSkills.size();
 
@@ -56,7 +65,7 @@ public class JobMatchingService {
             }
         }
 
-        // Sort jobs by highest match percentage 9highest match percentage)
+        // Sort jobs by highest match percentage
         matchedJobs.sort(
                 Comparator.comparingDouble(JobMatch::getMatchPercentage)
                         .reversed()
@@ -65,16 +74,18 @@ public class JobMatchingService {
         return matchedJobs;
     }
 
-    // Display recommended job
+    // Display recommended jobs along with their matching details
     public void displayMatchingJobs(List<JobMatch> matchedJobs) {
 
         System.out.println("\n===== RECOMMENDED JOBS FOR YOU =====");
 
+        // Display a message if no matching jobs are found
         if (matchedJobs.isEmpty()) {
             System.out.println("No matching jobs found.");
             return;
         }
 
+        // Display each matched job and its details
         for (int i = 0; i < matchedJobs.size(); i++) {
 
             JobMatch match = matchedJobs.get(i);
@@ -98,13 +109,14 @@ public class JobMatchingService {
         }
     }
 
-    // Stores job and its matching information
+    // Inner class to store job details and matching information
     public static class JobMatch {
 
         private Job job;
         private List<String> matchedSkills;
         private double matchPercentage;
 
+        // Initialize job matching details
         public JobMatch(
                 Job job,
                 List<String> matchedSkills,
@@ -115,14 +127,17 @@ public class JobMatchingService {
             this.matchPercentage = matchPercentage;
         }
 
+        // Return the matched job
         public Job getJob() {
             return job;
         }
 
+        // Return the list of matched skills
         public List<String> getMatchedSkills() {
             return matchedSkills;
         }
 
+        // Return the job match percentage
         public double getMatchPercentage() {
             return matchPercentage;
         }
