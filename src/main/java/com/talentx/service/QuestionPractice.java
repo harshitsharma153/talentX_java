@@ -1,3 +1,4 @@
+
 package com.talentx.service;
 
 import com.talentx.model.Question;
@@ -7,9 +8,13 @@ import java.util.Scanner;
 
 public class QuestionPractice {
 
-    private QuestionService questionService = new QuestionService();
-    private Scanner sc = new Scanner(System.in);
+    // Object to handle question retrieval and answer checking
+    private final QuestionService questionService = new QuestionService();
 
+    // Scanner to take input from the user
+    private final Scanner sc = new Scanner(System.in);
+
+    // Start the question practice session
     public void startPractice() {
 
         System.out.println("\n===== QUESTION PRACTICE =====");
@@ -25,6 +30,7 @@ public class QuestionPractice {
 
         String topic;
 
+        // Set the selected topic based on user input
         switch (choice) {
             case "1":
                 topic = "Java";
@@ -48,8 +54,10 @@ public class QuestionPractice {
                 return;
         }
 
+        // Fetch questions for the selected topic
         ArrayList<Question> questions = questionService.getQuestions(topic);
 
+        // Check whether questions are available
         if (questions.isEmpty()) {
             System.out.println("No questions found for this topic.");
             return;
@@ -57,6 +65,7 @@ public class QuestionPractice {
 
         int score = 0;
 
+        // Display questions one by one
         for (int i = 0; i < questions.size(); i++) {
 
             Question q = questions.get(i);
@@ -65,6 +74,7 @@ public class QuestionPractice {
             System.out.println("Question " + (i + 1) + " of " + questions.size());
             System.out.println(q.getQuestionText());
 
+            // Display all four answer options
             System.out.println("A. " + q.getOptionA());
             System.out.println("B. " + q.getOptionB());
             System.out.println("C. " + q.getOptionC());
@@ -73,18 +83,22 @@ public class QuestionPractice {
             System.out.println("Enter A/B/C/D or 0 to exit practice:");
             String answer = sc.nextLine().trim().toUpperCase();
 
+            // Allow the user to exit the practice session
             if (answer.equals("0")) {
                 System.out.println("\nPractice stopped.");
                 break;
             }
 
+            // Validate the entered answer
             if (!answer.matches("[ABCD]")) {
                 System.out.println("Invalid answer! Please enter A, B, C, D or 0.");
 
+                // Repeat the same question for invalid input
                 i--;
                 continue;
             }
 
+            // Check the answer and update the score
             if (questionService.checkAnswer(q, answer.charAt(0))) {
                 System.out.println("Correct answer!");
                 score++;
@@ -94,17 +108,17 @@ public class QuestionPractice {
                         questionService.getCorrectAnswer(q));
             }
 
+            // Display explanation if available
             if (q.getExplanation() != null && !q.getExplanation().isBlank()) {
                 System.out.println("Explanation: " +
                         questionService.getExplanation(q));
             }
         }
 
+        // Display the final practice result
         System.out.println("\n===== PRACTICE RESULT =====");
         System.out.println("Topic: " + topic);
         System.out.println("Score: " + score + "/" + questions.size());
         System.out.println("==========================");
     }
 }
-
-//completed
