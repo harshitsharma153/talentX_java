@@ -1,8 +1,6 @@
 package com.talentx.model;
 
 public class User {
-
-    // User attributes
     private int userId;
     private String name;
     private String email;
