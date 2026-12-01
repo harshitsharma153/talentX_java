@@ -1,6 +1,5 @@
 
 package com.talentx;
-
 import com.talentx.api.JobAPI;
 import com.talentx.console.AuthMenu;
 import com.talentx.dao.JobDAO;
