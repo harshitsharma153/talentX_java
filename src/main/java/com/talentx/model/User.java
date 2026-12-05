@@ -6,8 +6,6 @@ public class User {
     private String email;
     private String username;
     private String passwordHash;
-
-    // Constructor
     public User(int userId, String name, String email,
                 String username, String passwordHash) {
 
@@ -53,6 +51,6 @@ public class User {
     }
 
     public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+        this.passwordHash = passwordHash ;
     }
 }
