@@ -106,3 +106,5 @@ public class QuestionPractice {
         System.out.println("==========================");
     }
 }
+
+//completed
