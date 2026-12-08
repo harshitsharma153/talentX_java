@@ -13,7 +13,7 @@ public class JobMatchingService {
 
     private SkillDAO skillDAO = new SkillDAO();
 
-    // Match jobs with user's selected skills
+    // Match jobs with user's selected skills with this match
     public List<JobMatch> findMatchingJobs(int userId, List<Job> jobs) {
 
         List<String> userSkills = skillDAO.getSkills(userId);
@@ -56,7 +56,7 @@ public class JobMatchingService {
             }
         }
 
-        // Sort jobs by highest match percentage
+        // Sort jobs by highest match percentage 9highest match percentage)
         matchedJobs.sort(
                 Comparator.comparingDouble(JobMatch::getMatchPercentage)
                         .reversed()
@@ -65,7 +65,7 @@ public class JobMatchingService {
         return matchedJobs;
     }
 
-    // Display recommended jobs
+    // Display recommended job
     public void displayMatchingJobs(List<JobMatch> matchedJobs) {
 
         System.out.println("\n===== RECOMMENDED JOBS FOR YOU =====");
