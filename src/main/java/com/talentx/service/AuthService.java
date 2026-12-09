@@ -3,23 +3,56 @@ package com.talentx.service;
 
 import com.talentx.model.User;
 import com.talentx.dao.UserDAO;
+import com.talentx.dao.SkillDAO;
 import com.talentx.util.PasswordUtil;
+
+import java.util.List;
 
 public class AuthService {
 
     private UserDAO userDAO = new UserDAO();
+    private SkillDAO skillDAO = new SkillDAO();
 
-    // Register user
-    public boolean registerUser(User user) {
+    // Register user with selected skills
+    public boolean registerUser(User user, List<String> skills) {
 
-        // Check if username or email already exists
         if (userDAO.userExists(user.getUsername(), user.getEmail())) {
             System.out.println("Username or email already exists!");
             return false;
         }
 
-        // Save user in MySQL
-        if (userDAO.saveUser(user)) {
+        if (skills == null || skills.isEmpty()) {
+            System.out.println("Please select at least one skill!");
+            return false;
+        }
+
+        int userId = userDAO.saveUser(user);
+
+        if (userId == -1) {
+            System.out.println("Signup failed!");
+            return false;
+        }
+
+        if (skillDAO.saveSkills(userId, skills)) {
+            System.out.println("Signup successful!");
+            return true;
+        }
+
+        System.out.println("Account created, but skills could not be saved.");
+        return false;
+    }
+
+    // Keep existing signup compatible temporarily
+    public boolean registerUser(User user) {
+
+        if (userDAO.userExists(user.getUsername(), user.getEmail())) {
+            System.out.println("Username or email already exists!");
+            return false;
+        }
+
+        int userId = userDAO.saveUser(user);
+
+        if (userId != -1) {
             System.out.println("Signup successful!");
             return true;
         }
@@ -31,10 +64,8 @@ public class AuthService {
     // Login user
     public User loginUser(String username, String password) {
 
-        // Find user in MySQL
         User user = userDAO.findByUsername(username);
 
-        // Check user and password
         if (user != null &&
             PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
 

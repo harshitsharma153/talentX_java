@@ -1,3 +1,4 @@
+
 package com.talentx;
 
 import com.talentx.api.JobAPI;
@@ -8,6 +9,9 @@ import com.talentx.model.Job;
 import com.talentx.model.User;
 import com.talentx.service.AuthService;
 import com.talentx.service.QuestionPractice;
+import com.talentx.service.ProfileService;
+import com.talentx.service.JobMatchingService;
+import com.talentx.service.JobMatchingService.JobMatch;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -33,6 +37,8 @@ public class App {
         JobAPI jobAPI = new JobAPI();
 
         QuestionPractice questionPractice = new QuestionPractice();
+        ProfileService profileService = new ProfileService();
+        JobMatchingService matchingService = new JobMatchingService();
 
         // Test database connection
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -74,7 +80,9 @@ public class App {
                                 user,
                                 jobDAO,
                                 jobAPI,
-                                questionPractice
+                                questionPractice,
+                                profileService,
+                                matchingService
                         );
                     }
 
@@ -90,20 +98,25 @@ public class App {
         }
     }
 
+    // Main dashboard
     private static void dashboard(
             Scanner sc,
             User user,
             JobDAO jobDAO,
             JobAPI jobAPI,
-            QuestionPractice questionPractice) {
+            QuestionPractice questionPractice,
+            ProfileService profileService,
+            JobMatchingService matchingService) {
 
         while (true) {
 
             System.out.println("\n========== TALENTX DASHBOARD ==========");
             System.out.println("Welcome, " + user.getName());
-            System.out.println("1. Fetch Jobs");
-            System.out.println("2. Question Practice");
-            System.out.println("3. Logout");
+            System.out.println("1. Fetch All Jobs");
+            System.out.println("2. Recommended Jobs (Based on My Skills)");
+            System.out.println("3. Question Practice");
+            System.out.println("4. My Profile");
+            System.out.println("5. Logout");
             System.out.print("Choose option: ");
 
             String choice = sc.nextLine();
@@ -115,10 +128,23 @@ public class App {
                     break;
 
                 case "2":
-                    questionPractice.startPractice();
+                    displayRecommendedJobs(
+                            user,
+                            jobDAO,
+                            jobAPI,
+                            matchingService
+                    );
                     break;
 
                 case "3":
+                    questionPractice.startPractice();
+                    break;
+
+                case "4":
+                    profileService.manageProfile(sc, user);
+                    break;
+
+                case "5":
                     System.out.println("Logged out successfully!");
                     return;
 
@@ -128,11 +154,10 @@ public class App {
         }
     }
 
-    private static void fetchAndDisplayJobs(
+    // Fetch jobs from cache or API
+    private static List<Job> getAvailableJobs(
             JobDAO jobDAO,
             JobAPI jobAPI) {
-
-        System.out.println("\n===== JOB OPPORTUNITIES =====");
 
         List<Job> jobs = jobDAO.getAllJobs();
 
@@ -172,13 +197,14 @@ public class App {
                 jobs = jobDAO.getAllJobs();
 
                 System.out.println("Jobs refreshed successfully!");
+
             } else {
 
                 System.out.println("Unable to fetch new jobs.");
 
                 if (jobs.isEmpty()) {
                     System.out.println("No jobs available.");
-                    return;
+                    return jobs;
                 }
 
                 System.out.println("Showing previously cached jobs.");
@@ -189,6 +215,18 @@ public class App {
             System.out.println("Using cached jobs.");
         }
 
+        return jobs;
+    }
+
+    // Display all jobs
+    private static void fetchAndDisplayJobs(
+            JobDAO jobDAO,
+            JobAPI jobAPI) {
+
+        System.out.println("\n===== ALL JOB OPPORTUNITIES =====");
+
+        List<Job> jobs = getAvailableJobs(jobDAO, jobAPI);
+
         if (jobs.isEmpty()) {
             System.out.println("No jobs available.");
             return;
@@ -196,9 +234,8 @@ public class App {
 
         int limit = Math.min(JOB_LIMIT, jobs.size());
 
-        System.out.println("\nTotal jobs available: " + jobs.size());
+        System.out.println("Total jobs available: " + jobs.size());
         System.out.println("Showing " + limit + " jobs");
-        System.out.println("----------------------------------------");
 
         for (int i = 0; i < limit; i++) {
 
@@ -208,6 +245,69 @@ public class App {
             System.out.println("Title: " + job.getTitle());
             System.out.println("Company: " + job.getCompany());
             System.out.println("Location: " + job.getLocation());
+            System.out.println("Apply Link: " + job.getApplyLink());
+
+            System.out.println("----------------------------------------");
+        }
+    }
+
+    // Display jobs matched with user's skills
+    private static void displayRecommendedJobs(
+            User user,
+            JobDAO jobDAO,
+            JobAPI jobAPI,
+            JobMatchingService matchingService) {
+
+        System.out.println("\n===== JOB RECOMMENDATIONS =====");
+
+        // Get user's available jobs
+        List<Job> jobs = getAvailableJobs(jobDAO, jobAPI);
+
+        if (jobs.isEmpty()) {
+            System.out.println("No jobs available for matching.");
+            return;
+        }
+
+        // Match jobs with logged-in user's skills
+        List<JobMatch> recommendations =
+                matchingService.findMatchingJobs(
+                        user.getUserId(),
+                        jobs
+                );
+
+        if (recommendations.isEmpty()) {
+            System.out.println("No matching jobs found.");
+            System.out.println("Try adding more skills in My Profile.");
+            return;
+        }
+
+        System.out.println("\nTotal matching jobs: " + recommendations.size());
+        System.out.println("Showing top " +
+                Math.min(JOB_LIMIT, recommendations.size()) +
+                " recommendations.");
+
+        // Display highest matching jobs first
+        int limit = Math.min(JOB_LIMIT, recommendations.size());
+
+        for (int i = 0; i < limit; i++) {
+
+            JobMatch match = recommendations.get(i);
+            Job job = match.getJob();
+
+            System.out.println("\nRecommended Job " + (i + 1));
+
+            System.out.println("Title: " + job.getTitle());
+            System.out.println("Company: " + job.getCompany());
+            System.out.println("Location: " + job.getLocation());
+
+            System.out.println("Matched Skills: " +
+                    match.getMatchedSkills());
+
+            System.out.printf(
+                    "Skill Match: %.2f%%%n",
+                    match.getMatchPercentage()
+            );
+
             System.out.println("Apply Link: " + job.getApplyLink());
 
             System.out.println("----------------------------------------");

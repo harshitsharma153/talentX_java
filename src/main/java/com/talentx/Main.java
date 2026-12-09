@@ -1,5 +1,6 @@
 package com.talentx;
 
+import com.talentx.service.ProfileService;
 import com.talentx.service.QuestionPractice;
 import java.util.Scanner;
 
