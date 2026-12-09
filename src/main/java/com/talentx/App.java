@@ -123,6 +123,8 @@ public class App {
             System.out.println("5. Resume Builder");
             System.out.println("6. Logout");
             System.out.print("Choose option: ");
+            int tell = 5;
+
 
             String choice = sc.nextLine();
 
@@ -224,8 +226,6 @@ public class App {
 
         return jobs;
     }
-
-    // Display all jobs
     private static void fetchAndDisplayJobs(
             JobDAO jobDAO,
             JobAPI jobAPI) {
