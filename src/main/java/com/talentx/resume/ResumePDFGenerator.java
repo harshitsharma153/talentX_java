@@ -58,12 +58,12 @@ public class ResumePDFGenerator {
 
             if (resume.getLinkedin() != null &&
                     !resume.getLinkedin().trim().isEmpty()) {
-                links.add("LinkedIn: " + resume.getLinkedin());
+                links.add("LinkedIn profile: " + resume.getLinkedin());
             }
 
             if (resume.getGithub() != null &&
                     !resume.getGithub().trim().isEmpty()) {
-                links.add("GitHub: " + resume.getGithub());
+                links.add("GitHub profile: " + resume.getGithub());
             }
 
             if (!links.isEmpty()) {
@@ -134,7 +134,7 @@ public class ResumePDFGenerator {
             // PROJECTS
             if (!resume.getProjectList().isEmpty()) {
 
-                writer.addSection("PROJECTS");
+                writer.addSection("PROJECTS : ");
 
                 for (Project project : resume.getProjectList()) {
 
