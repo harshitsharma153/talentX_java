@@ -33,6 +33,13 @@
 
   <dependencies>
 
+<dependency>
+    <groupId>org.apache.pdfbox</groupId>
+    <artifactId>pdfbox</artifactId>
+    <version>3.0.6</version>
+</dependency>
+
+
 
 <dependency>
     <groupId>com.google.code.gson</groupId>

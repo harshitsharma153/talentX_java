@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
+import com.talentx.resume.ResumeMenu;
 
 public class App {
 
@@ -39,6 +40,7 @@ public class App {
         QuestionPractice questionPractice = new QuestionPractice();
         ProfileService profileService = new ProfileService();
         JobMatchingService matchingService = new JobMatchingService();
+        ResumeMenu resumeMenu = new ResumeMenu();
 
         // Test database connection
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -82,8 +84,8 @@ public class App {
                                 jobAPI,
                                 questionPractice,
                                 profileService,
-                                matchingService
-                        );
+                                matchingService,
+                                resumeMenu);
                     }
 
                     break;
@@ -106,7 +108,8 @@ public class App {
             JobAPI jobAPI,
             QuestionPractice questionPractice,
             ProfileService profileService,
-            JobMatchingService matchingService) {
+            JobMatchingService matchingService,
+            ResumeMenu resumeMenu) {
 
         while (true) {
 
@@ -116,7 +119,8 @@ public class App {
             System.out.println("2. Recommended Jobs (Based on My Skills)");
             System.out.println("3. Question Practice");
             System.out.println("4. My Profile");
-            System.out.println("5. Logout");
+            System.out.println("5. Resume Builder");
+            System.out.println("6. Logout");
             System.out.print("Choose option: ");
 
             String choice = sc.nextLine();
@@ -132,8 +136,7 @@ public class App {
                             user,
                             jobDAO,
                             jobAPI,
-                            matchingService
-                    );
+                            matchingService);
                     break;
 
                 case "3":
@@ -145,6 +148,10 @@ public class App {
                     break;
 
                 case "5":
+                    resumeMenu.showMenu(sc, user);
+                    break;
+
+                case "6":
                     System.out.println("Logged out successfully!");
                     return;
 
@@ -171,8 +178,7 @@ public class App {
 
             long minutesElapsed = Duration.between(
                     lastFetchTime,
-                    LocalDateTime.now()
-            ).toMinutes();
+                    LocalDateTime.now()).toMinutes();
 
             cacheExpired = minutesElapsed >= CACHE_DURATION_MINUTES;
         }
@@ -269,11 +275,9 @@ public class App {
         }
 
         // Match jobs with logged-in user's skills
-        List<JobMatch> recommendations =
-                matchingService.findMatchingJobs(
-                        user.getUserId(),
-                        jobs
-                );
+        List<JobMatch> recommendations = matchingService.findMatchingJobs(
+                user.getUserId(),
+                jobs);
 
         if (recommendations.isEmpty()) {
             System.out.println("No matching jobs found.");
@@ -305,8 +309,7 @@ public class App {
 
             System.out.printf(
                     "Skill Match: %.2f%%%n",
-                    match.getMatchPercentage()
-            );
+                    match.getMatchPercentage());
 
             System.out.println("Apply Link: " + job.getApplyLink());
 

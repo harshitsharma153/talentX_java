@@ -6,9 +6,9 @@ import java.sql.SQLException;
 
 public class DatabaseConnection {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/talentx";
+    private static final String URL = "jdbc:mysql://localhost:3306/talentx_db";
     private static final String USER = "root";
-    private static final String PASSWORD = "sharm@(74)24";
+    private static final String PASSWORD = "Vaibhav@321";
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
