@@ -11,8 +11,10 @@ import java.util.Scanner;
 
 public class ProfileService {
 
-    private SkillDAO skillDAO = new SkillDAO();
+    // Object to handle skill-related database operations
+    private final SkillDAO skillDAO = new SkillDAO();
 
+    // List of skills available for students to add to their profiles
     private final List<String> availableSkills = Arrays.asList(
         "Java",
         "Python",
@@ -33,11 +35,12 @@ public class ProfileService {
         "Operating Systems"
     );
 
-    // Profile menu
+    // Main profile menu
     public void manageProfile(Scanner sc, User user) {
 
         while (true) {
 
+            // Display the user's profile and existing skills
             displayProfile(user);
 
             System.out.println("\n1. Add More Skills");
@@ -49,10 +52,12 @@ public class ProfileService {
             switch (choice) {
 
                 case "1":
+                    // Allow the user to select and add new skills
                     selectAndAddSkills(sc, user);
                     break;
 
                 case "2":
+                    // Return to the dashboard
                     return;
 
                 default:
@@ -61,7 +66,7 @@ public class ProfileService {
         }
     }
 
-    // Display student profile
+    // Display student details and saved skills
     public void displayProfile(User user) {
 
         System.out.println("\n========== MY PROFILE ==========");
@@ -72,11 +77,13 @@ public class ProfileService {
 
         System.out.println("\n---------- MY SKILLS ----------");
 
+        // Fetch the user's skills from the database
         List<String> skills = skillDAO.getSkills(user.getUserId());
 
         if (skills.isEmpty()) {
             System.out.println("No skills added yet.");
         } else {
+            // Display all saved skills
             for (String skill : skills) {
                 System.out.println("- " + skill);
             }
@@ -85,18 +92,21 @@ public class ProfileService {
         System.out.println("--------------------------------");
     }
 
-    // Display skills and take multiple selections
+    // Display available skills and take multiple selections from the user
     private void selectAndAddSkills(Scanner sc, User user) {
 
+        // Fetch skills that the user has already added
         List<String> existingSkills =
                 skillDAO.getSkills(user.getUserId());
 
         System.out.println("\n===== AVAILABLE SKILLS =====");
 
+        // Display all available skills with their selection numbers
         for (int i = 0; i < availableSkills.size(); i++) {
 
             String skill = availableSkills.get(i);
 
+            // Mark skills that are already present in the profile
             String status = existingSkills.contains(skill)
                     ? " (Already Added)"
                     : "";
@@ -115,19 +125,23 @@ public class ProfileService {
 
         try {
 
+            // Split comma-separated input into individual choices
             String[] choices = input.split(",");
 
             for (String choice : choices) {
 
                 int number = Integer.parseInt(choice.trim());
 
+                // Validate the selected skill number
                 if (number < 1 || number > availableSkills.size()) {
                     System.out.println("Invalid skill number!");
                     return;
                 }
 
+                // Get the skill corresponding to the selected number
                 String skill = availableSkills.get(number - 1);
 
+                // Avoid adding the same skill multiple times
                 if (!selectedSkills.contains(skill)) {
                     selectedSkills.add(skill);
                 }
@@ -138,21 +152,25 @@ public class ProfileService {
                 return;
             }
 
+            // Save the selected skills
             addSkills(user, selectedSkills);
 
         } catch (IllegalArgumentException e) {
+            // Handle invalid input such as alphabets or special characters
             System.out.println("Invalid input! Please enter valid numbers.");
         }
     }
 
-    // Add selected skills
+    // Add selected skills to the user's profile
     public boolean addSkills(User user, List<String> selectedSkills) {
 
+        // Fetch existing skills to prevent duplicate entries
         List<String> existingSkills =
                 skillDAO.getSkills(user.getUserId());
 
         List<String> newSkills = new ArrayList<>();
 
+        // Keep only valid skills that are not already saved
         for (String skill : selectedSkills) {
 
             if (availableSkills.contains(skill)
@@ -163,11 +181,13 @@ public class ProfileService {
             }
         }
 
+        // Stop if there are no new skills to save
         if (newSkills.isEmpty()) {
             System.out.println("No new skills to add.");
             return false;
         }
 
+        // Store the new skills in the database
         boolean saved = skillDAO.addSkills(
                 user.getUserId(),
                 newSkills
