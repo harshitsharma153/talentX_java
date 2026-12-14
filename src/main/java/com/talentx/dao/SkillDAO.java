@@ -1,4 +1,3 @@
-
 package com.talentx.dao;
 
 import com.talentx.database.DatabaseConnection;
@@ -22,7 +21,7 @@ public class SkillDAO {
 
             for (String skill : skills) {
                 ps.setInt(1, userId);
-                ps.setString(2, skill);
+                ps.setString(2, skill.trim());
                 ps.addBatch();
             }
 
@@ -30,14 +29,18 @@ public class SkillDAO {
             return true;
 
         } catch (SQLException e) {
-            System.out.println("Error saving skills!");
-            e.printStackTrace();
+            System.out.println("Error saving skills: " + e.getMessage());
             return false;
         }
     }
 
     // Add more skills to an existing user's profile
     public boolean addSkills(int userId, List<String> skills) {
+
+        if (skills == null || skills.isEmpty()) {
+            return false;
+        }
+
         return saveSkills(userId, skills);
     }
 
@@ -55,7 +58,8 @@ public class SkillDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    skills.add(rs.getString("skill"));
+                    String skill = rs.getString("skill");
+                    skills.add(skill);
                 }
             }
 
