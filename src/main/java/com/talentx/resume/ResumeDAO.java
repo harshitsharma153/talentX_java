@@ -7,9 +7,41 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ResumeDAO {
 
+    // Fetch skills from user's profile
+    public List<String> fetchSkills(int userId) {
+
+        List<String> skills = new ArrayList<>();
+
+        String sql = "SELECT skill FROM user_skills WHERE user_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    skills.add(rs.getString("skill"));
+                }
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println("Error fetching profile skills!");
+            e.printStackTrace();
+        }
+
+        return skills;
+    }
+
+
+    // Save resume in database
     public boolean saveResume(Resume resume) {
 
         String resumeSQL = "INSERT INTO resumes " +
@@ -26,15 +58,16 @@ public class ResumeDAO {
 
         try (Connection conn = DatabaseConnection.getConnection()) {
 
-            // Start transaction
             conn.setAutoCommit(false);
 
             try {
+
                 // 1. Save main resume
                 int resumeId;
 
                 try (PreparedStatement ps =
-                             conn.prepareStatement(resumeSQL,
+                             conn.prepareStatement(
+                                     resumeSQL,
                                      PreparedStatement.RETURN_GENERATED_KEYS)) {
 
                     ps.setInt(1, resume.getUserId());
@@ -48,6 +81,7 @@ public class ResumeDAO {
                     ps.executeUpdate();
 
                     try (ResultSet rs = ps.getGeneratedKeys()) {
+
                         if (!rs.next()) {
                             throw new SQLException("Resume ID not generated!");
                         }
@@ -55,6 +89,7 @@ public class ResumeDAO {
                         resumeId = rs.getInt(1);
                     }
                 }
+
 
                 // 2. Save education records
                 try (PreparedStatement ps =
@@ -74,6 +109,7 @@ public class ResumeDAO {
                     ps.executeBatch();
                 }
 
+
                 // 3. Save project records
                 try (PreparedStatement ps =
                              conn.prepareStatement(projectSQL)) {
@@ -91,7 +127,8 @@ public class ResumeDAO {
                     ps.executeBatch();
                 }
 
-                // All records saved successfully
+
+                // Commit transaction
                 conn.commit();
 
                 resume.setResumeId(resumeId);
@@ -100,7 +137,6 @@ public class ResumeDAO {
 
             } catch (SQLException e) {
 
-                // Undo all database changes if something fails
                 conn.rollback();
 
                 System.out.println("Error saving resume!");

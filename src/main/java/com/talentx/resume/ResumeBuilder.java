@@ -2,8 +2,11 @@
 package com.talentx.resume;
 
 import java.util.Scanner;
+import java.util.List;
 
 public class ResumeBuilder {
+
+    private ResumeDAO resumeDAO = new ResumeDAO();
 
     public Resume buildResume(
             Scanner sc,
@@ -36,21 +39,23 @@ public class ResumeBuilder {
         resume.setObjective(sc.nextLine());
 
 
-        // Skills
-        System.out.println("\n===== SKILLS =====");
-        System.out.println("Enter 0 when you have added all your skills.");
+        // Automatically Fetch Skills
+        System.out.println("\n===== PROFILE SKILLS =====");
 
-        while (true) {
+        List<String> skills = resumeDAO.fetchSkills(userId);
 
-            System.out.print("Enter skill: ");
-            String skill = sc.nextLine();
+        if (skills.isEmpty()) {
 
-            if (skill.equals("0")) {
-                break;
-            }
+            System.out.println("No skills found in your profile.");
 
-            if (!skill.trim().isEmpty()) {
-                resume.getSkills().add(skill);
+        } else {
+
+            resume.getSkills().addAll(skills);
+
+            System.out.println("Skills fetched successfully:");
+
+            for (String skill : skills) {
+                System.out.println("- " + skill);
             }
         }
 
